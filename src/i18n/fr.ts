@@ -502,6 +502,10 @@ const fr: Dict = {
   },
 
   invite: {
+    sendTitle: 'Envoyer une invitation',
+    more: 'Autres',
+    copyShort: 'Copier',
+    inPersonTitle: 'En personne',
     title: 'Inviter mes proches',
     rewardTitle: 'Gagnez +{points} pts par invitation envoyée',
     rewardText: 'Jusqu’à {daily} invitations récompensées par jour : invitez vos voisins, votre famille, vos amis.',

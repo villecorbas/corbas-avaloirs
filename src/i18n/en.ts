@@ -502,6 +502,10 @@ const en: Dict = {
   },
 
   invite: {
+    sendTitle: 'Send an invitation',
+    more: 'More',
+    copyShort: 'Copy',
+    inPersonTitle: 'In person',
     title: 'Invite friends',
     rewardTitle: 'Earn +{points} pts per invitation sent',
     rewardText: 'Up to {daily} rewarded invitations a day: invite your neighbours, family and friends.',

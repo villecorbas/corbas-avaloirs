@@ -10,10 +10,10 @@ import { channelLink, inviteUrl, qrSvg, type Channel } from '../lib/invite';
 import { useAuth, useProgress } from '../lib/store';
 import { useCommune } from './ProfileScreen';
 
-const CHANNELS: { id: Channel; color: string; glyph: string }[] = [
-  { id: 'whatsapp', color: '#25d366', glyph: '💬' },
-  { id: 'sms', color: '#34c759', glyph: '✉️' },
-  { id: 'email', color: '#007aff', glyph: '📧' },
+const CHANNELS: { id: Channel; color: string; icon: 'whatsapp' | 'message' | 'mail' }[] = [
+  { id: 'whatsapp', color: '#25d366', icon: 'whatsapp' },
+  { id: 'sms', color: '#34c759', icon: 'message' },
+  { id: 'email', color: '#0a84ff', icon: 'mail' },
 ];
 
 /** Page « Inviter mes proches » : WhatsApp, SMS, e-mail, partage natif, lien et QR code. */
@@ -25,10 +25,17 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
   const place = commune?.name || getConfig().commune.name;
   const text = t('invite.message', { place: place ? t('invite.inPlace', { name: place }) : '', url });
   const subject = t('invite.subject');
-  const svg = useMemo(() => qrSvg(url), [url]);
+  const svg = useMemo(() => qrSvg(url, 4), [url]);
   const progress = useProgress();
   const today = invitesToday();
   const [qrOpen, setQrOpen] = useState(false);
+
+  const copy = () =>
+    void navigator.clipboard?.writeText(text).then(() => {
+      toast(t('share.copied'), 'check');
+      registerInvite('copy');
+    });
+  const canShare = 'share' in navigator;
 
   return (
     <div className="wizard-modal" role="dialog" aria-modal="true" aria-label={t('invite.title')}>
@@ -36,9 +43,9 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
         <Icon name="close" stroke={2.4} />
       </button>
       <div className="wizard">
-        <div className="wizard-art" aria-hidden="true" style={{ fontSize: 40 }}>
-          🤝
-        </div>
+        <span className="invite-hero" aria-hidden="true">
+          <Icon name="share" size={34} stroke={2.1} />
+        </span>
         <h1 className="title1 center">{t('invite.title')}</h1>
         <p className="subhead secondary center" style={{ margin: 0 }}>
           {t('invite.intro')}
@@ -46,7 +53,9 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
 
         <div className="card invite-reward">
           <div className="row">
-            <span className="reward-star" aria-hidden="true">⭐</span>
+            <span className="reward-icon" aria-hidden="true">
+              <Icon name="star" size={22} fill />
+            </span>
             <div style={{ flex: 1 }}>
               <div className="headline">{t('invite.rewardTitle', { points: INVITE_POINTS })}</div>
               <div className="footnote secondary">{t('invite.rewardText', { daily: INVITE_DAILY_CAP })}</div>
@@ -62,59 +71,65 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
+        <h3 className="section-title">{t('invite.sendTitle')}</h3>
+        <div className="invite-tiles">
+          {CHANNELS.map((c) => (
+            <a key={c.id} className="invite-tile" href={channelLink(c.id, text, subject)} target={c.id === 'whatsapp' ? '_blank' : undefined} rel="noopener" onClick={() => registerInvite(c.id)}>
+              <span className="tile-icon" style={{ background: c.color }} aria-hidden="true">
+                <Icon name={c.icon} size={28} stroke={1.8} />
+              </span>
+              <span className="tile-label">{t(`invite.${c.id}`)}</span>
+            </a>
+          ))}
+          {canShare ? (
+            <button
+              className="invite-tile"
+              onClick={() =>
+                void navigator
+                  .share({ title: getConfig().campaignName, text: text.replace(url, '').trim(), url })
+                  .then(() => registerInvite('share'))
+                  .catch(() => undefined)
+              }
+            >
+              <span className="tile-icon" style={{ background: '#8e8e93' }} aria-hidden="true">
+                <Icon name="share" size={26} />
+              </span>
+              <span className="tile-label">{t('invite.more')}</span>
+            </button>
+          ) : (
+            <button className="invite-tile" onClick={copy}>
+              <span className="tile-icon" style={{ background: '#8e8e93' }} aria-hidden="true">
+                <Icon name="copy" size={26} />
+              </span>
+              <span className="tile-label">{t('invite.copyShort')}</span>
+            </button>
+          )}
+        </div>
+
+        <h3 className="section-title">{t('invite.inPersonTitle')}</h3>
         <button
-          className="btn"
+          className="card qr-card"
           onClick={() => {
             setQrOpen(true);
             registerInvite('qr');
           }}
         >
-          <Icon name="qr" /> {t('qr.show')}
+          <span className="qr qr-mini" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+          <span className="qr-card-text">
+            <span className="headline">{t('qr.show')}</span>
+            <span className="footnote secondary">{t('qr.showHint')}</span>
+          </span>
+          <Icon name="chevron" size={16} className="chev" />
         </button>
-        <p className="footnote secondary center" style={{ margin: '-4px 0 0' }}>{t('qr.showHint')}</p>
-
-        <div className="invite-channels">
-          {CHANNELS.map((c) => (
-            <a key={c.id} className="invite-channel" href={channelLink(c.id, text, subject)} target={c.id === 'whatsapp' ? '_blank' : undefined} rel="noopener" onClick={() => registerInvite(c.id)}>
-              <span className="invite-glyph" style={{ background: c.color }} aria-hidden="true">
-                {c.glyph}
-              </span>
-              <span>{t(`invite.${c.id}`)}</span>
-            </a>
-          ))}
-        </div>
-
-        {'share' in navigator && (
-          <button
-            className="btn"
-            onClick={() =>
-              void navigator
-                .share({ title: getConfig().campaignName, text: text.replace(url, '').trim(), url })
-                .then(() => registerInvite('share'))
-                .catch(() => undefined)
-            }
-          >
-            <Icon name="share" /> {t('invite.otherApps')}
-          </button>
-        )}
 
         <h3 className="section-title">{t('invite.messageTitle')}</h3>
-        <div className="card footnote selectable" style={{ whiteSpace: 'pre-wrap' }}>
-          {text}
-        </div>
-        <button className="btn gray" onClick={() =>
-          void navigator.clipboard?.writeText(text).then(() => {
-            toast(t('share.copied'), 'check');
-            registerInvite('copy');
-          })
-        }>
-          {t('invite.copy')}
-        </button>
-
-        <h3 className="section-title">{t('invite.qrTitle')}</h3>
-        <div className="stack center" style={{ alignItems: 'center' }}>
-          <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
-          <p className="footnote secondary" style={{ margin: 0 }}>{t('invite.qrText')}</p>
+        <div className="card stack">
+          <div className="footnote selectable" style={{ whiteSpace: 'pre-wrap' }}>
+            {text}
+          </div>
+          <button className="btn gray" onClick={copy}>
+            <Icon name="copy" size={18} /> {t('invite.copy')}
+          </button>
         </div>
         {pseudo && <p className="section-footer center">{t('invite.signed', { name: pseudo })}</p>}
       </div>

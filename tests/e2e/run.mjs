@@ -611,6 +611,10 @@ async function main() {
     await page.getByText('Message envoyé').waitFor();
     await wait(500);
     await shot('28-invitation');
+    await page.locator('.wizard-modal').evaluate((e) => e.scrollTo(0, 99999));
+    await wait(300);
+    await shot('28b-invitation-bas');
+    await page.locator('.wizard-modal').evaluate((e) => e.scrollTo(0, 0));
     const wa = await page.getByRole('link', { name: /WhatsApp/ }).getAttribute('href');
     const sms = await page.getByRole('link', { name: /SMS/ }).getAttribute('href');
     const mail = await page.getByRole('link', { name: /E-mail/ }).getAttribute('href');

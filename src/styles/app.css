@@ -1898,3 +1898,83 @@
 .reward-banner { background: color-mix(in srgb, var(--orange) 12%, var(--bg-elevated)); }
 
 .qr.qr-big { width: min(78vw, 320px); height: min(78vw, 320px); padding: 12px; box-shadow: 0 0 0 1px var(--separator, rgba(0,0,0,.12)); }
+
+/* --- Page « Inviter mes proches » : tuiles façon feuille de partage iOS ------ */
+.invite-hero {
+  align-self: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, var(--accent), var(--teal));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.reward-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #ffb340, #ff7a00);
+}
+.invite-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.invite-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: var(--label);
+  font: inherit;
+  transition: transform 0.18s var(--spring);
+}
+.invite-tile:active {
+  transform: scale(0.94);
+}
+.tile-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.tile-label {
+  font-size: 0.8235rem;
+  font-weight: 600;
+  text-align: center;
+}
+.qr-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+.qr.qr-mini {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--separator, rgba(0, 0, 0, 0.12));
+}
+.qr-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
