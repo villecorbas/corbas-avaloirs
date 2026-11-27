@@ -33,11 +33,11 @@ export function ProfileScreen({ onConnect, onInvite, onShare, onCampaign }: { on
   const [failed, setFailed] = useState(false);
   const [badge, setBadge] = useState<BadgeState | null>(null);
 
-  const refresh = async (insee: string) => {
+  const refresh = async (insee: string, force = false) => {
     setLoading(true);
     setFailed(false);
     try {
-      setStats(await fetchCommuneStats(insee));
+      setStats(await fetchCommuneStats(insee, force));
     } catch {
       setFailed(true);
     } finally {
@@ -196,7 +196,7 @@ export function ProfileScreen({ onConnect, onInvite, onShare, onCampaign }: { on
       )}
 
       {commune && (
-        <button className="btn plain" style={{ marginTop: 8 }} onClick={() => void refresh(commune.insee)} disabled={loading || !online}>
+        <button className="btn plain" style={{ marginTop: 8 }} onClick={() => void refresh(commune.insee, true)} disabled={loading || !online}>
           <Icon name="sync" size={18} /> {t('profile.refresh')}
         </button>
       )}

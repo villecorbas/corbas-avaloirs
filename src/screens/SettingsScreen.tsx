@@ -50,7 +50,7 @@ export function SettingsScreen({ onInvite, onCampaign }: { onInvite: () => void;
     try {
       let stats;
       try {
-        stats = await fetchCommuneStats(commune.insee);
+        stats = await fetchCommuneStats(commune.insee, true);
       } catch {
         // Serveurs Overpass indisponibles : on se rabat sur les dernières données connues.
         stats = await cachedCommuneStats(commune.insee);

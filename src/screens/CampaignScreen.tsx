@@ -34,7 +34,7 @@ export function CampaignContent({ first = false }: { first?: boolean }) {
   const online = useOnline();
   const { osm } = useAuth();
   const mine = useMyStreets();
-  const { progress, failed } = useStreetProgress(commune?.insee);
+  const { progress, failed } = useStreetProgress(commune?.insee, true, first);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(40);
@@ -168,18 +168,19 @@ export function CampaignContent({ first = false }: { first?: boolean }) {
               <li key={p.key} className={`card street-row ${chosen ? 'chosen' : ''}`}>
                 <div className="row" style={{ alignItems: 'baseline' }}>
                   <span className="headline" style={{ flex: 1, minWidth: 0 }}>{p.name}</span>
-                  {state === 'unknown' ? (
+                  {first ? null : state === 'unknown' ? (
                     <span className="chip">{t('campaign.unknown')}</span>
                   ) : (
                     <span className={`chip ${state === 'done' ? 'green' : ''}`}>{state === 'done' ? `✓ ${t('campaign.done')}` : `${Math.round((p.ratio ?? 0) * 100)} %`}</span>
                   )}
                 </div>
-                {p.ratio !== null && <Bar progress={p.ratio} height={6} color={state === 'done' ? 'var(--green)' : 'var(--accent)'} />}
+                {!first && p.ratio !== null && <Bar progress={p.ratio} height={6} color={state === 'done' ? 'var(--green)' : 'var(--accent)'} />}
                 {(state !== 'done' || chosen) && (
                   <div className="row footnote secondary" style={{ justifyContent: 'flex-end' }}>
                     <button
                       className={`btn small ${chosen ? '' : 'tinted'}`}
                       aria-pressed={chosen}
+                      aria-label={`${chosen ? t('campaign.chosen') : t('campaign.choose')} : ${p.name}`}
                       disabled={!chosen && mine.length >= MAX_STREETS}
                       onClick={() => toggle(p.name, !chosen)}
                     >

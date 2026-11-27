@@ -98,6 +98,31 @@ export async function cachedNearbyDrains(): Promise<{ center: LatLon; at: number
   return kvGet('nearbyDrains');
 }
 
+/**
+ * Requêtes lourdes (toute la commune) : une seule à la fois par clé, même si la carte, le profil et un relevé
+ * la demandent en même temps, et pas de nouvel essai pendant 5 minutes après un échec (serveur public fragile).
+ */
+const inflight = new Map<string, Promise<unknown>>();
+const failedAt = new Map<string, number>();
+const RETRY_AFTER_MS = 5 * 60_000;
+function once<T>(key: string, run: () => Promise<T>, force = false): Promise<T> {
+  const running = inflight.get(key);
+  if (running) return running as Promise<T>;
+  if (!force && Date.now() - (failedAt.get(key) ?? 0) < RETRY_AFTER_MS) return Promise.reject(new Error('overpass_cooldown'));
+  const p = run()
+    .then((v) => {
+      failedAt.delete(key);
+      return v;
+    })
+    .catch((e) => {
+      failedAt.set(key, Date.now());
+      throw e;
+    })
+    .finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
 export interface CommuneStats {
   insee: string;
   name?: string;
@@ -110,7 +135,12 @@ export interface CommuneStats {
 }
 
 /** Statistiques de la commune (code INSEE) : total, répartition, classement des contributeurs. */
-export async function fetchCommuneStats(insee: string): Promise<CommuneStats> {
+/** `force` : action explicite de la personne (bouton) : pas de délai d'attente après un échec. */
+export function fetchCommuneStats(insee: string, force = false): Promise<CommuneStats> {
+  return once(`stats:${insee}`, () => fetchCommuneStatsNow(insee), force);
+}
+
+async function fetchCommuneStatsNow(insee: string): Promise<CommuneStats> {
   const q = `[out:json][timeout:60];
 area["ref:INSEE"="${insee.replace(/[^0-9AB]/gi, '')}"]["boundary"="administrative"]->.a;
 (${DRAIN_FILTER('(area.a)')});
@@ -185,7 +215,11 @@ export interface NamedStreet {
 }
 
 /** Toutes les rues nommées de la commune (avancement des rues de la campagne « Mes rues à relever »). */
-export async function fetchCommuneStreets(insee: string): Promise<NamedStreet[]> {
+export function fetchCommuneStreets(insee: string): Promise<NamedStreet[]> {
+  return once(`streets:${insee}`, () => fetchCommuneStreetsNow(insee));
+}
+
+async function fetchCommuneStreetsNow(insee: string): Promise<NamedStreet[]> {
   const q = `[out:json][timeout:60];
 area["ref:INSEE"="${insee.replace(/[^0-9AB]/gi, '')}"]["boundary"="administrative"]->.a;
 way["highway"~"^(${STREET_TYPES})$"]["name"](area.a);

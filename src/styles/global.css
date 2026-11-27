@@ -433,7 +433,8 @@ a.list-row:active {
   font-weight: 600;
   background: var(--fill);
   color: var(--label-2);
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
 }
 .chip.green {
   background: color-mix(in srgb, var(--green) 16%, transparent);

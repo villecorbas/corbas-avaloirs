@@ -117,7 +117,6 @@ export function App() {
     if (onboarded && !capturing && consumeCampaignLink()) {
       setSocial('campaign');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onboarded, capturing]);
   useEffect(() => {
     const check = () => {
