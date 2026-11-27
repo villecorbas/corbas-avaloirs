@@ -491,6 +491,16 @@ const en: Dict = {
     footer: 'Your surveys stay on your phone until you sign in, then upload automatically.',
   },
 
+  qr: {
+    show: 'Show my QR code',
+    showHint: 'To someone next to you: they scan it and the app opens.',
+    title: 'Scan to join',
+    alt: 'QR code to open the app',
+    text: 'Ask the other person to open their phone’s camera and point it at this code: the app opens right away.',
+    hint: 'Tip: raise the screen brightness to make it easier to scan.',
+    done: 'Done',
+  },
+
   invite: {
     title: 'Invite friends',
     rewardTitle: 'Earn +{points} pts per invitation sent',

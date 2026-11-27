@@ -616,6 +616,17 @@ async function main() {
     const mail = await page.getByRole('link', { name: /E-mail/ }).getAttribute('href');
     check(wa.startsWith('https://wa.me/?text=') && sms.startsWith('sms:') && mail.startsWith('mailto:?subject='), 'Invitation : WhatsApp, SMS et e-mail');
     check(decodeURIComponent(wa).includes('?ref=Camille_Avaloirs'), 'Invitation : lien signé du pseudonyme');
+    // QR code à montrer à une personne à côté de soi
+    await page.getByRole('button', { name: 'Montrer mon QR code' }).click();
+    const qrDialog = page.getByRole('dialog').last();
+    await qrDialog.getByText('Scannez pour rejoindre').waitFor();
+    await wait(400);
+    await shot('29-qr-code');
+    const big = await qrDialog.getByRole('img', { name: /QR code d’accès/ }).boundingBox();
+    check(big && big.width >= 220 && Math.abs(big.width - big.height) < 2 && (await qrDialog.getByRole('img', { name: /QR code d’accès/ }).locator('svg').count()) === 1, `QR code : grand (${Math.round(big?.width || 0)} px), carré, affiché dans une fenêtre dédiée`);
+    check(await qrDialog.getByText(/ouvrir l’appareil photo de son téléphone/).isVisible(), 'QR code : consigne pour l’autre personne');
+    await qrDialog.getByRole('button', { name: 'Terminé' }).click();
+    await wait(400);
     await page.getByRole('button', { name: 'Fermer' }).first().click();
 
     // 13. Fiche d'un relevé

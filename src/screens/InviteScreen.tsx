@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { getConfig } from '../lib/config';
 import { t } from '../i18n';
 import { Icon } from '../components/Icon';
 import { toast } from '../components/ui';
+import { QrSheet } from '../components/QrSheet';
 import { registerInvite } from '../components/inviteReward';
 import { INVITE_DAILY_CAP, INVITE_POINTS, INVITE_TOTAL_CAP, invitesToday } from '../lib/inviteLog';
 import { channelLink, inviteUrl, qrSvg, type Channel } from '../lib/invite';
@@ -27,6 +28,7 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
   const svg = useMemo(() => qrSvg(url), [url]);
   const progress = useProgress();
   const today = invitesToday();
+  const [qrOpen, setQrOpen] = useState(false);
 
   return (
     <div className="wizard-modal" role="dialog" aria-modal="true" aria-label={t('invite.title')}>
@@ -59,6 +61,17 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
             {t('invite.total', { count: progress.invites, points: progress.invitePoints, max: INVITE_TOTAL_CAP })}
           </div>
         </div>
+
+        <button
+          className="btn"
+          onClick={() => {
+            setQrOpen(true);
+            registerInvite('qr');
+          }}
+        >
+          <Icon name="qr" /> {t('qr.show')}
+        </button>
+        <p className="footnote secondary center" style={{ margin: '-4px 0 0' }}>{t('qr.showHint')}</p>
 
         <div className="invite-channels">
           {CHANNELS.map((c) => (
@@ -105,6 +118,7 @@ export function InviteScreen({ onClose }: { onClose: () => void }) {
         </div>
         {pseudo && <p className="section-footer center">{t('invite.signed', { name: pseudo })}</p>}
       </div>
+      <QrSheet open={qrOpen} url={url} onClose={() => setQrOpen(false)} />
     </div>
   );
 }

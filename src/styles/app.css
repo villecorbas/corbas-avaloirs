@@ -1894,3 +1894,5 @@
 .wizard .text-input { flex: none; width: 100%; height: 44px; font-size: 1rem; padding: 0 14px; }
 .street-row.chosen { outline: 2px solid var(--accent); }
 .reward-banner { background: color-mix(in srgb, var(--orange) 12%, var(--bg-elevated)); }
+
+.qr.qr-big { width: min(78vw, 320px); height: min(78vw, 320px); padding: 12px; box-shadow: 0 0 0 1px var(--separator, rgba(0,0,0,.12)); }

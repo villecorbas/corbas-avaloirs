@@ -491,6 +491,16 @@ const fr: Dict = {
     footer: 'Vos relevés restent sur votre téléphone tant que vous n’êtes pas connecté, puis sont envoyés automatiquement.',
   },
 
+  qr: {
+    show: 'Montrer mon QR code',
+    showHint: 'À une personne à côté de vous : elle scanne, et l’application s’ouvre.',
+    title: 'Scannez pour rejoindre',
+    alt: 'QR code d’accès à l’application',
+    text: 'Demandez à l’autre personne d’ouvrir l’appareil photo de son téléphone et de viser ce code : l’application s’ouvre directement.',
+    hint: 'Astuce : augmentez la luminosité de l’écran pour faciliter la lecture.',
+    done: 'Terminé',
+  },
+
   invite: {
     title: 'Inviter mes proches',
     rewardTitle: 'Gagnez +{points} pts par invitation envoyée',

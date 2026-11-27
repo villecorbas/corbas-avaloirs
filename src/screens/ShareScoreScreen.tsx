@@ -3,6 +3,7 @@ import { getConfig } from '../lib/config';
 import { t } from '../i18n';
 import { Icon } from '../components/Icon';
 import { Spinner, toast } from '../components/ui';
+import { QrSheet } from '../components/QrSheet';
 import { registerInvite } from '../components/inviteReward';
 import { download } from '../lib/export';
 import { inviteUrl, networkLink, renderScoreCard, type Network } from '../lib/invite';
@@ -28,6 +29,7 @@ export function ShareScoreScreen({ onClose }: { onClose: () => void }) {
   const url = inviteUrl(pseudo);
   const place = commune?.name || getConfig().commune.name;
   const [rank, setRank] = useState<string>();
+  const [qrOpen, setQrOpen] = useState(false);
   const [png, setPng] = useState<Blob | null>(null);
   const preview = useMemo(() => (png ? URL.createObjectURL(png) : null), [png]);
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
@@ -95,6 +97,16 @@ export function ShareScoreScreen({ onClose }: { onClose: () => void }) {
           </button>
         )}
 
+        <button
+          className="btn gray"
+          onClick={() => {
+            setQrOpen(true);
+            registerInvite('qr');
+          }}
+        >
+          <Icon name="qr" /> {t('qr.show')}
+        </button>
+
         <h3 className="section-title">{t('share2.networks')}</h3>
         <div className="share-networks">
           {NETWORKS.map((n) => (
@@ -111,6 +123,7 @@ export function ShareScoreScreen({ onClose }: { onClose: () => void }) {
           {t('invite.copy')}
         </button>
       </div>
+      <QrSheet open={qrOpen} url={url} onClose={() => setQrOpen(false)} />
     </div>
   );
 }
